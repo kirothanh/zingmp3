@@ -26,4 +26,15 @@ public class UserService {
 
         return userRepository.save(user);
     }
+
+    public User loginUser(String email, String password) {
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found with email: " + email));
+        boolean isMatch = passwordEncoder.matches(password, user.getPassword());
+
+        if(!isMatch) {
+            throw new RuntimeException("Wrong password");
+        }
+
+        return user;
+    }
 }
