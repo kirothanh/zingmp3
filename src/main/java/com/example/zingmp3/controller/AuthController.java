@@ -3,6 +3,7 @@ package com.example.zingmp3.controller;
 import com.example.zingmp3.dto.LoginRequestDTO;
 import com.example.zingmp3.dto.RegisterRequestDTO;
 import com.example.zingmp3.entity.User;
+import com.example.zingmp3.service.JwtService;
 import com.example.zingmp3.service.UserService;
 import jakarta.validation.Valid;
 import lombok.*;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
     private final UserService userService;
+    private final JwtService jwtService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequestDTO request) {
@@ -35,7 +37,8 @@ public class AuthController {
         String password = request.getPassword();
 
         User user = userService.loginUser(email, password);
+        String token = jwtService.generateToken(user.getEmail());
 
-        return ResponseEntity.ok("Login successful, welcome: "  + user.getDisplayName());
+        return ResponseEntity.ok("Login successful! Token: " + token);
     }
 }
