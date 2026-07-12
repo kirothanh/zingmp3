@@ -1,11 +1,15 @@
 package com.example.zingmp3.config;
 
+import com.example.zingmp3.entity.User;
 import com.example.zingmp3.service.JwtService;
+import com.example.zingmp3.service.UserService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -19,7 +23,7 @@ import java.util.ArrayList;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-
+    private final UserService userService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -40,12 +44,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
             if(userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 if(jwtService.isValidToken(jwt, userEmail)) {
-                    UsernamePasswordAuthenticationToken authToken  = new UsernamePasswordAuthenticationToken(userEmail, null, new ArrayList<>());
+                    User userDetails = userService.getUserByEmail(userEmail);
+
+                    UsernamePasswordAuthenticationToken authToken  = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     SecurityContextHolder.getContext().setAuthentication(authToken);
                 }
             }
         } catch(Exception e) {
-
+            throw new RuntimeException(e);
         }
 
         filterChain.doFilter(request, response);
