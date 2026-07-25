@@ -18,8 +18,7 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<?> getMyProfile() {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userService.getUserByEmail(email);
+        User user = (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
 
         UserResponseDTO userDTO =  UserResponseDTO.builder()
                 .id(user.getId())
